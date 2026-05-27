@@ -16,7 +16,16 @@ import java.util.stream.Collectors;
 
 public class Client {
     final static String API_KEY = "xxx";
-    final static byte[] API_SECRET = Base64.getDecoder().decode("xxx");
+    final static byte[] API_SECRET = decodeSignKey("xxx");
+
+    /** Match api-gw decodeSignKey: legacy standard Base64 or new URL-safe secrets. */
+    static byte[] decodeSignKey(String keyEncoded) {
+        if (keyEncoded.contains("+") || keyEncoded.contains("/") || keyEncoded.endsWith("=")) {
+            return Base64.getDecoder().decode(keyEncoded);
+        }
+        int pad = (4 - (keyEncoded.length() % 4)) % 4;
+        return Base64.getUrlDecoder().decode(keyEncoded + "=".repeat(pad));
+    }
     final static String TIMESTAMP = Long.toString(ZonedDateTime.now().toInstant().toEpochMilli());
     final static String RECV_WINDOW = "5000";
     final static String X_API_KEY = "X-API-KEY";

@@ -83,12 +83,19 @@ def get_current_millis():
     return str(int(current_time_seconds * 1000))
 
 
+def decode_sign_key(key_encoded: str) -> bytes:
+    """Match api-gw decodeSignKey: legacy standard Base64 or new URL-safe secrets."""
+    if "+" in key_encoded or "/" in key_encoded or key_encoded.endswith("="):
+        return base64.b64decode(key_encoded)
+    pad = "=" * (-len(key_encoded) % 4)
+    return base64.urlsafe_b64decode(key_encoded + pad)
+
 
 class AnbotoTradingAPI:
     def __init__(self, base_url, api_key, secret_key):
         self.base_url = base_url
         self.api_key = api_key
-        self.secret_key = base64.b64decode(secret_key)  # Decode api_secret
+        self.secret_key = decode_sign_key(secret_key)
         
     def gen_signature(self, timestamp, querystring, body):
         recv_window = "5000"
